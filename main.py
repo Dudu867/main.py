@@ -22,25 +22,50 @@ async def heh(ctx, count_heh = 5):
 
 @bot.command()
 async def senha(ctx):
-    await ctx.send("sua senha e: " + gen_pass(10))
+    await ctx.send("Sua senha é: " + gen_pass(10))
 
 @bot.command()
-async def roll(ctx, dice: str):
-    try:
-        rolls, limit = map(int, dice.split('d'))
-    except:
-        await ctx.send('Use o formato NdN!')
-        return
+async def moeda(ctx):
+    await ctx.send(cara_ou_coroa())
 
-    if rolls < 1 or rolls > 20 or limit < 2 or limit > 100:
-        await ctx.send('Quantidade de dados ou lados inválida!')
-        return
+@bot.command()
+async def emoji(ctx):
+    await ctx.send(emoji_aleatorio())
 
-    result = ', '.join(
-        str(random.randint(1, limit))
-        for r in range(rolls)
+@bot.command()
+async def dado(ctx):
+    await ctx.send(str(rolar_dado()))
+
+# NOVAS FUNÇÕES
+
+@bot.command()
+async def ajuda(ctx):
+    await ctx.send(
+        "**MENU DE AJUDA**\n"
+        "$hello - Apresenta o bot\n"
+        "$heh - Repete 'he'\n"
+        "$senha - Gera uma senha aleatória\n"
+        "$moeda - Cara ou coroa\n"
+        "$emoji - Envia um emoji aleatório\n"
+        "$dado - Rola um dado\n"
+        "$somar 10 20 - Soma dois números\n"
+        "$escolher azul vermelho - Escolhe uma opção\n"
+        "$inverter texto - Inverte um texto"
     )
 
-    await ctx.send(result)
+@bot.command()
+async def somar(ctx, a: int, b: int):
+    await ctx.send(f'Resultado: {a + b}')
+
+@bot.command()
+async def escolher(ctx, *opcoes):
+    if len(opcoes) < 2:
+        await ctx.send('Informe pelo menos duas opções!')
+    else:
+        await ctx.send(random.choice(opcoes))
+
+@bot.command()
+async def inverter(ctx, *, texto):
+    await ctx.send(texto[::-1])
 
 bot.run("TOKEN")
