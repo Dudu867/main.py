@@ -2,6 +2,7 @@ import discord
 from discord.ext import commands
 from bot_logic import *
 import random
+import requests
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -51,6 +52,8 @@ async def ajuda(ctx):
         "$somar 10 20 - Soma dois números\n"
         "$escolher azul vermelho - Escolhe uma opção\n"
         "$inverter texto - Inverte um texto"
+        "$meme - Envia um meme aleatório"
+        "$duck - Envia uma imagem aleatória de pato\n"
     )
 
 @bot.command()
@@ -67,5 +70,31 @@ async def escolher(ctx, *opcoes):
 @bot.command()
 async def inverter(ctx, *, texto):
     await ctx.send(texto[::-1])
+
+@bot.command()
+async def meme(ctx):
+    import os
+
+    pasta = os.path.join(os.path.dirname(__file__), 'images')
+
+    imagens = os.listdir(pasta)
+    imagem = random.choice(imagens)
+
+    caminho = os.path.join(pasta, imagem)
+
+    picture = discord.File(caminho)
+    await ctx.send(file=picture)
+
+def get_duck_image_url():
+    url = 'https://random-d.uk/api/random'
+    res = requests.get(url)
+    data = res.json()
+    return data['url']
+
+
+@bot.command()
+async def duck(ctx):
+    image_url = get_duck_image_url()
+    await ctx.send(image_url)
 
 bot.run("TOKEN")
